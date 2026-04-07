@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlueStar Computer – Daily Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --card2: #1a2236;
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --green: #22c55e;
+    --orange: #f97316;
+    --red: #ef4444;
+    --yellow: #facc15;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  header {
+    text-align: center;
+    padding: 24px 0 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  .save-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 0.75rem; color: var(--muted);
+    margin-top: 8px; transition: all 0.3s;
+  }
+  .save-badge.saved { border-color: var(--green); color: var(--green); }
+  .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); transition: background 0.3s; }
+  .save-badge.saved .save-dot { background: var(--green); }
+
+  /* SUMMARY CARDS */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .sum-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .sum-card .label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .sum-card .amount {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+  }
+  .sum-card.earn .amount  { color: var(--cyan); }
+  .sum-card.spend .amount { color: var(--orange); }
+  .sum-card.save .amount  { color: var(--green); }
+  .sum-card.invest .amount{ color: var(--yellow); }
+
+  /* SECTION */
+  .section {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.blue   { background: var(--blue); }
+  .dot.orange { background: var(--orange); }
+  .dot.green  { background: var(--green); }
+  .dot.yellow { background: var(--yellow); }
+
+  /* INCOME ENTRY */
+  .income-box {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .income-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  .calc-input {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    padding: 10px 14px;
+    outline: none;
+    letter-spacing: 1px;
+  }
+  .calc-input::placeholder { color: var(--muted); font-size: 1rem; }
+  .calc-input:focus { border-color: var(--blue); }
+  .calc-hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+  .calc-result {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-top: 10px;
+    min-height: 30px;
+  }
+
+  /* ENTRIES */
+  .entries { display: flex; flex-direction: column; gap: 10px; }
+  .entry-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .entry-row input[type="text"] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    min-width: 0;
+  }
+  .entry-row input[type="text"]::placeholder { color: var(--muted); }
+  .entry-row .amt-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .entry-row .amt-wrap span {
+    position: absolute;
+    left: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .entry-row input[type="number"] {
+    width: 90px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 6px 8px 6px 22px;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .entry-row input[type="number"]::-webkit-inner-spin-button,
+  .entry-row input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .entry-row input[type="number"]:focus { border-color: var(--blue); }
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.2s;
+  }
+  .del-btn:hover { color: var(--red); }
+  .add-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .add-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* TOTAL ROW */
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .total-row span:last-child { font-size: 1.3rem; }
+
+  /* BAR CHART */
+  .bar-section { margin-top: 24px; }
+  .bar-item { margin-bottom: 12px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; }
+  .bar-meta .blabel { color: var(--text); font-weight: 600; }
+  .bar-meta .bval { color: var(--muted); }
+  .bar-track { height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+  /* RESET */
+  .reset-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #1e293b, #111827);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .reset-btn:hover { color: var(--red); border-color: var(--red); }
+
+  @media(max-width:400px){
+    .summary { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⭐ BLUESTAR COMPUTER</h1>
+  <p>Daily Income · Expense · Savings Tracker</p>
+  <div class="save-badge" id="save-badge"><div class="save-dot"></div><span id="save-text">Not saved yet</span></div>
+</header>
+
+<!-- SUMMARY -->
+<div class="summary">
+  <div class="sum-card earn">
+    <div class="label">Today's Income</div>
+    <div class="amount" id="s-earn">₹0</div>
+  </div>
+  <div class="sum-card spend">
+    <div class="label">Total Spent</div>
+    <div class="amount" id="s-spend">₹0</div>
+  </div>
+  <div class="sum-card save">
+    <div class="label">Savings</div>
+    <div class="amount" id="s-save">₹0</div>
+  </div>
+  <div class="sum-card invest">
+    <div class="label">Investment</div>
+    <div class="amount" id="s-invest">₹0</div>
+  </div>
+</div>
+
+<!-- INCOME -->
+<div class="section">
+  <div class="section-title"><div class="dot blue"></div> Income Calculator</div>
+  <div class="income-box">
+    <div class="income-label">Type numbers like: 10+90+80+120+750</div>
+    <input class="calc-input" id="income-calc" type="text" placeholder="e.g. 500+200+300" oninput="calcIncome()">
+    <div class="calc-hint">Supports + – × ÷ and plain numbers</div>
+    <div class="calc-result" id="income-result"></div>
+  </div>
+</div>
+
+<!-- EXPENSES -->
+<div class="section">
+  <div class="section-title"><div class="dot orange"></div> Daily Expenses</div>
+  <div class="entries" id="expense-list"></div>
+  <button class="add-btn" onclick="addRow('expense-list','expense')">+ Add Expense</button>
+  <div class="total-row">
+    <span>Total Expenses</span>
+    <span id="expense-total" style="color:var(--orange)">₹0</span>
+  </div>
+</div>
+
+<!-- SAVINGS -->
+<div class="section">
+  <div class="section-title"><div class="dot green"></div> Savings</div>
+  <div class="entries" id="saving-list"></div>
+  <button class="add-btn" onclick="addRow('saving-list','saving')">+ Add Saving</button>
+  <div class="total-row">
+    <span>Total Savings</span>
+    <span id="saving-total" style="color:var(--green)">₹0</span>
+  </div>
+</div>
+
+<!-- INVESTMENT -->
+<div class="section">
+  <div class="section-title"><div class="dot yellow"></div> Investments</div>
+  <div class="entries" id="invest-list"></div>
+  <button class="add-btn" onclick="addRow('invest-list','invest')">+ Add Investment</button>
+  <div class="total-row">
+    <span>Total Investment</span>
+    <span id="invest-total" style="color:var(--yellow)">₹0</span>
+  </div>
+</div>
+
+<!-- BREAKDOWN CHART -->
+<div class="section bar-section">
+  <div class="section-title"><div class="dot blue"></div> Breakdown</div>
+  <div id="bar-chart"></div>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">🔄 Reset Today's Data</button>
+<br><br>
+
+<script>
+const STORAGE_KEY = 'bluestar_tracker_v1';
+
+const defaults = {
+  'expense-list': [
+    { label: 'Mom (Family)', amt: 500 },
+    { label: 'Shop Rent',    amt: 100 },
+  ],
+  'saving-list':  [{ label: 'Daily Saving', amt: 400 }],
+  'invest-list':  [{ label: 'Investment',   amt: 0   }],
+};
+
+let saveTimer = null;
+
+// ---- AUTO SAVE ----
+function saveData() {
+  const data = {
+    income: document.getElementById('income-calc').value,
+    savedAt: new Date().toLocaleString('en-IN'),
+    lists: {}
+  };
+  ['expense-list','saving-list','invest-list'].forEach(id => {
+    data.lists[id] = [...document.querySelectorAll(`#${id} .entry-row`)].map(row => ({
+      label: row.querySelector('input[type=text]').value,
+      amt:   row.querySelector('input[type=number]').value,
+    }));
+  });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    showSaved(data.savedAt);
+  } catch(e) {}
+}
+
+function showSaved(time) {
+  const badge = document.getElementById('save-badge');
+  const text  = document.getElementById('save-text');
+  badge.classList.add('saved');
+  text.textContent = '✓ Saved at ' + time;
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveData, 800);
+}
+
+// ---- LOAD DATA ----
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    document.getElementById('income-calc').value = data.income || '';
+    calcIncome();
+    ['expense-list','saving-list','invest-list'].forEach(id => {
+      document.getElementById(id).innerHTML = '';
+      (data.lists[id] || []).forEach(r => addRow(id, id.replace('-list',''), r.label, r.amt));
+    });
+    if (data.savedAt) showSaved(data.savedAt);
+    return true;
+  } catch(e) { return false; }
+}
+
+// ---- ROW MANAGEMENT ----
+function addRow(listId, type, label='', amt='') {
+  const list = document.getElementById(listId);
+  const row = document.createElement('div');
+  row.className = 'entry-row';
+  row.dataset.type = type;
+  row.innerHTML = `
+    <input type="text" placeholder="Description" value="${label}" oninput="recalc();scheduleSave()">
+    <div class="amt-wrap">
+      <span>₹</span>
+      <input type="number" placeholder="0" value="${amt||''}" min="0" oninput="recalc();scheduleSave()">
+    </div>
+    <button class="del-btn" onclick="delRow(this)" title="Delete">✕</button>
+  `;
+  list.appendChild(row);
+  recalc();
+}
+
+function delRow(btn) {
+  btn.closest('.entry-row').remove();
+  recalc();
+  scheduleSave();
+}
+
+function listTotal(listId) {
+  return [...document.querySelectorAll(`#${listId} .entry-row input[type=number]`)]
+    .reduce((s,i) => s + (parseFloat(i.value)||0), 0);
+}
+
+function calcIncome() {
+  const raw = document.getElementById('income-calc').value.trim();
+  const el  = document.getElementById('income-result');
+  if (!raw) { el.textContent=''; recalc(); return; }
+  try {
+    const safe = raw.replace(/[^0-9+\-*/.() ]/g,'');
+    const val  = Function('"use strict"; return (' + safe + ')')();
+    el.textContent = isFinite(val) ? '= ₹' + val.toLocaleString('en-IN') : '';
+  } catch { el.textContent = ''; }
+  recalc();
+  scheduleSave();
+}
+
+function getIncome() {
+  const raw = document.getElementById('income-calc').value.trim();
+  if (!raw) return 0;
+  try {
+    const safe = raw.replace(/[^0-9+\-*/.() ]/g,'');
+    const val  = Function('"use strict"; return (' + safe + ')')();
+    return isFinite(val) ? Math.max(0, val) : 0;
+  } catch { return 0; }
+}
+
+function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+function recalc() {
+  const income  = getIncome();
+  const expense = listTotal('expense-list');
+  const saving  = listTotal('saving-list');
+  const invest  = listTotal('invest-list');
+  const spent   = expense + saving + invest;
+
+  document.getElementById('s-earn').textContent   = fmt(income);
+  document.getElementById('s-spend').textContent  = fmt(expense);
+  document.getElementById('s-save').textContent   = fmt(saving);
+  document.getElementById('s-invest').textContent = fmt(invest);
+
+  document.getElementById('expense-total').textContent = fmt(expense);
+  document.getElementById('saving-total').textContent  = fmt(saving);
+  document.getElementById('invest-total').textContent  = fmt(invest);
+
+  const total = income || spent || 1;
+  const bars = [
+    { label:'Income',    val:income,  color:'var(--cyan)',   pct: 100 },
+    { label:'Expenses',  val:expense, color:'var(--orange)', pct: (expense/total)*100 },
+    { label:'Savings',   val:saving,  color:'var(--green)',  pct: (saving/total)*100  },
+    { label:'Investment',val:invest,  color:'var(--yellow)', pct: (invest/total)*100  },
+    { label:'Remaining', val:Math.max(0,income-spent), color:'var(--blue)', pct:(Math.max(0,income-spent)/total)*100 },
+  ];
+  document.getElementById('bar-chart').innerHTML = bars.map(b=>`
+    <div class="bar-item">
+      <div class="bar-meta">
+        <span class="blabel">${b.label}</span>
+        <span class="bval">${fmt(b.val)} &nbsp;(${b.pct.toFixed(1)}%)</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.min(b.pct,100)}%;background:${b.color}"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function resetAll() {
+  if (!confirm('Reset all data for today?')) return;
+  document.getElementById('income-calc').value = '';
+  document.getElementById('income-result').textContent = '';
+  ['expense-list','saving-list','invest-list'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+  });
+  localStorage.removeItem(STORAGE_KEY);
+  const badge = document.getElementById('save-badge');
+  const text  = document.getElementById('save-text');
+  badge.classList.remove('saved');
+  text.textContent = 'Not saved yet';
+  recalc();
+}
+
+// ---- INIT ----
+(function init() {
+  const loaded = loadData();
+  if (!loaded) {
+    Object.entries(defaults).forEach(([listId, rows]) => {
+      rows.forEach(r => addRow(listId, listId.replace('-list',''), r.label, r.amt));
+    });
+  }
+})();
+</script>
+</body>
+</html>
